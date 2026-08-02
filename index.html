@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Dalal - AI Gadget Recommender</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @keyframes floatOrbs {
+            0%, 100% { transform: translate(0px, 0px) scale(1); }
+            50% { transform: translate(30px, -40px) scale(1.1); }
+        }
+        @keyframes pulseGlowDark {
+            0%, 100% { box-shadow: 0 0 25px rgba(59, 130, 246, 0.3), 0 0 50px rgba(147, 51, 234, 0.15); }
+            50% { box-shadow: 0 0 45px rgba(59, 130, 246, 0.5), 0 0 80px rgba(147, 51, 234, 0.3); }
+        }
+        @keyframes pulseGlowLight {
+            0%, 100% { box-shadow: 0 0 25px rgba(37, 99, 235, 0.2), 0 0 40px rgba(147, 51, 234, 0.1); }
+            50% { box-shadow: 0 0 40px rgba(37, 99, 235, 0.35), 0 0 60px rgba(147, 51, 234, 0.2); }
+        }
+        @keyframes introEntrance {
+            0% { opacity: 0; transform: translateY(30px) scale(0.95); filter: blur(10px); }
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+        @keyframes slideDownHeader {
+            from { opacity: 0; transform: translateY(-15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-intro-1 {
+            animation: introEntrance 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .animate-intro-2 {
+            animation: introEntrance 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards;
+            opacity: 0;
+        }
+        .animate-intro-3 {
+            animation: introEntrance 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+            opacity: 0;
+        }
+        .animate-header-down {
+            animation: slideDownHeader 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        body {
+            background-color: #030712;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(29, 78, 216, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(126, 34, 206, 0.12) 0%, transparent 40%);
+            color: #f8fafc;
+            font-family: system-ui, -apple-system, sans-serif;
+            transition: background 0.5s ease, color 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Animated Ambient Background Orbs */
+        body::before, body::after {
+            content: '';
+            position: absolute;
+            width: 450px;
+            height: 450px;
+            border-radius: 50%;
+            filter: blur(90px);
+            z-index: -1;
+            opacity: 0.4;
+            animation: floatOrbs 10s infinite ease-in-out;
+        }
+        body::before {
+            top: -100px;
+            left: -100px;
+            background: rgba(37, 99, 235, 0.25);
+        }
+        body::after {
+            bottom: -100px;
+            right: -100px;
+            background: rgba(147, 51, 234, 0.2);
+            animation-delay: -5s;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+
+        /* Premium Light Mode Overrides */
+        body.light-mode {
+            background-color: #f8fafc !important;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(59, 130, 246, 0.12) 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(168, 85, 247, 0.08) 0%, transparent 45%) !important;
+            color: #0f172a !important;
+        }
+        body.light-mode aside {
+            background: rgba(255, 255, 255, 0.95) !important;
+            border-color: #cbd5e1 !important;
+            box-shadow: 4px 0 25px rgba(0, 0, 0, 0.04);
+        }
+        body.light-mode header {
+            border-color: #e2e8f0 !important;
+        }
+        body.light-mode .light-heading {
+            color: #0f172a !important;
+            background: none !important;
+            -webkit-text-fill-color: initial !important;
+        }
+        body.light-mode .light-subtext {
+            color: #475569 !important;
+        }
+        body.light-mode .light-card {
+            background-color: #ffffff !important;
+            border-color: #cbd5e1 !important;
+            color: #0f172a !important;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+        }
+        body.light-mode .light-user-bubble {
+            background-color: #2563eb !important;
+            color: #ffffff !important;
+        }
+        body.light-mode .light-input-box {
+            background-color: #ffffff !important;
+            border-color: #3b82f6 !important;
+            animation: pulseGlowLight 3.5s infinite ease-in-out !important;
+        }
+        body.light-mode textarea {
+            color: #0f172a !important;
+        }
+        body.light-mode textarea::placeholder {
+            color: #64748b !important;
+        }
+        body.light-mode .light-badge {
+            background-color: #eff6ff !important;
+            color: #1d4ed8 !important;
+            border-color: #bfdbfe !important;
+        }
+
+        /* Dark Mode Glowing Messaging Box Animation */
+        .glowing-dark-box {
+            animation: pulseGlowDark 3.5s infinite ease-in-out;
+        }
+
+        /* Card Hover Lift Effect */
+        .hover-card-effect {
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .hover-card-effect:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px -10px rgba(59, 130, 246, 0.25);
+            border-color: rgba(59, 130, 246, 0.5);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex text-slate-100 overflow-hidden">
+
+    <div id="cursorGlow" class="pointer-events-none fixed w-[500px] h-[500px] rounded-full bg-blue-500/10 blur-[100px] transition-transform duration-75 ease-out z-0"></div>
+
+    <aside id="sidebar" class="w-72 bg-slate-900/90 border-r border-slate-800/80 flex flex-col justify-between p-4 backdrop-blur-xl transition-all duration-300 hidden z-20">
+        <div>
+            <div class="flex items-center justify-between px-2 py-3 mb-4">
+                <div class="flex items-center space-x-2.5">
+                    <div class="bg-gradient-to-tr from-blue-600 to-purple-600 text-white rounded-xl w-9 h-9 flex items-center justify-center font-bold text-sm shadow-lg shadow-blue-500/20">TD</div>
+                    <span class="text-lg font-bold bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-400 bg-clip-text text-transparent">Tech Dalal</span>
+                </div>
+                <button onclick="toggleSidebar()" class="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-slate-800/80 transition-all" title="Hide Sidebar">
+                    <i class="fa-solid fa-angles-left text-sm"></i>
+                </button>
+            </div>
+
+            <button onclick="startNewChat()" class="w-full bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 text-sm font-medium py-3 px-4 rounded-xl flex items-center space-x-3 transition-all mb-6 border border-slate-700/60 shadow-sm group">
+                <i class="fa-solid fa-plus text-xs text-blue-400 group-hover:rotate-90 transition-transform duration-300"></i>
+                <span>New Search</span>
+            </button>
+
+            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider px-2 mb-3">Recent Searches</div>
+            
+            <div id="recentChatsList" class="space-y-1.5 overflow-y-auto max-h-[calc(100vh-280px)] pr-1">
+                <div class="text-xs text-slate-500 px-2 py-1.5 italic">No recent chats yet</div>
+            </div>
+        </div>
+
+        <div class="px-2 pt-4 border-t border-slate-800/80 flex flex-col space-y-3">
+            <button onclick="toggleTheme()" class="w-full bg-slate-800/50 hover:bg-slate-800 text-slate-300 text-xs font-medium py-2.5 px-3 rounded-xl flex items-center justify-between transition-all border border-slate-700/50 group">
+                <span class="flex items-center space-x-2.5">
+                    <i id="themeIcon" class="fa-solid fa-moon text-xs text-blue-400 group-hover:scale-110 transition-transform"></i>
+                    <span id="themeText">Dark Mode</span>
+                </span>
+                <span class="text-[10px] bg-slate-700/80 px-2 py-0.5 rounded-md text-slate-400">Toggle</span>
+            </button>
+            <div class="flex items-center justify-between text-xs text-slate-500 px-1">
+                <span>Connected to DB</span>
+                <span class="flex items-center text-emerald-400"><span class="w-2 h-2 bg-emerald-500 rounded-full inline-block mr-1.5 animate-pulse"></span>Live</span>
+            </div>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col h-screen relative z-10 overflow-hidden">
+        
+        <header class="flex justify-between items-center px-6 py-4 border-b border-slate-800/40 backdrop-blur-md animate-header-down flex-shrink-0 z-20">
+            <button id="showSidebarBtn" onclick="toggleSidebar()" class="text-slate-400 hover:text-white p-2.5 rounded-xl hover:bg-slate-800/60 transition-all shadow-sm" title="Show Sidebar">
+                <i class="fa-solid fa-bars text-base"></i>
+            </button>
+            <div class="text-xs font-semibold tracking-wide text-slate-400 ml-auto flex items-center space-x-2 bg-slate-900/60 light-card px-3 py-1.5 rounded-full border border-slate-800/80">
+                <span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
+                <span>Dalal Engine</span>
+            </div>
+        </header>
+
+        <div id="mainContainer" class="flex-1 flex flex-col items-center justify-center p-4 md:p-8 max-w-3xl mx-auto w-full overflow-y-auto transition-all duration-500">
+            
+            <div id="greetingSection" class="text-center mb-10 transition-all duration-500">
+                <h2 class="text-4xl md:text-5xl font-semibold tracking-tight text-slate-100 py-2 leading-tight light-heading mb-3 animate-intro-1">Hello, Gadget Hunter</h2>
+                <p class="text-lg md:text-xl text-slate-400 font-light light-subtext animate-intro-2">What tech gadget should we find today?</p>
+            </div>
+
+            <div id="resultsContainer" class="w-full space-y-6"></div>
+
+            <div id="inputBoxWrapper" class="w-full transition-all duration-500 mt-6 animate-intro-3">
+                <div class="w-full bg-slate-900/90 light-input-box glowing-dark-box border border-blue-500/50 rounded-3xl flex flex-col p-3.5 backdrop-blur-2xl transition-all duration-300">
+                    
+                    <div id="filePreviewContainer" class="flex flex-wrap gap-2 px-3 pt-1 pb-2 hidden"></div>
+
+                    <textarea id="userInput" rows="2" placeholder="Ask Tech Dalal about the best tech gadget..." class="w-full bg-transparent border-none outline-none text-slate-100 placeholder-slate-500 px-3 py-1 text-base resize-none"></textarea>
+                    
+                    <input type="file" id="fileInput" class="hidden" multiple accept="image/*,.pdf,.txt,.doc,.docx">
+
+                    <div class="flex justify-between items-center px-2 pt-2.5 border-t border-slate-800/60 mt-1">
+                        <div class="flex items-center space-x-3.5">
+                            <button onclick="triggerFileUpload()" class="text-slate-400 hover:text-blue-400 transition-colors p-1" title="Add attachment"><i class="fa-solid fa-plus text-sm"></i></button>
+                            <button id="micBtn" onclick="toggleVoiceInput()" class="text-slate-400 hover:text-blue-400 transition-colors p-1" title="Voice input"><i class="fa-solid fa-microphone text-sm"></i></button>
+                            <span class="text-xs bg-blue-950/80 light-badge text-blue-300 px-3 py-1 rounded-lg font-medium border border-blue-800/50">Dalal 3.6</span>
+                        </div>
+                        <button onclick="sendQuery()" id="sendBtn" class="bg-slate-800 text-slate-400 hover:bg-blue-600 hover:text-white p-2 rounded-full w-9 h-9 flex items-center justify-center transition-all shadow-md">
+                            <i class="fa-solid fa-arrow-up text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="disclaimerText" class="text-center text-[11px] text-slate-500 light-subtext mt-4 tracking-wide">
+                    Tech Dalal can make mistakes regarding stock. Verify details directly with inventory records.
+                </div>
+            </div>
+        </div>
+
+        <div id="bottomDock" class="absolute bottom-0 left-0 right-0 p-4 md:p-6 transition-all duration-500 flex flex-col items-center z-30 hidden bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent backdrop-blur-sm">
+        </div>
+    </main>
+
+    <script>
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const greetingSection = document.getElementById('greetingSection');
+        const recentChatsList = document.getElementById('recentChatsList');
+        const sidebar = document.getElementById('sidebar');
+        const showSidebarBtn = document.getElementById('showSidebarBtn');
+        const fileInput = document.getElementById('fileInput');
+        const filePreviewContainer = document.getElementById('filePreviewContainer');
+        const micBtn = document.getElementById('micBtn');
+        const mainContainer = document.getElementById('mainContainer');
+        const inputBoxWrapper = document.getElementById('inputBoxWrapper');
+        const bottomDock = document.getElementById('bottomDock');
+        const cursorGlow = document.getElementById('cursorGlow');
+
+        let recentChats = [];
+        let attachedFiles = [];
+        let isDarkMode = true;
+        let recognition = null;
+        let isListening = false;
+        let hasStartedChat = false;
+
+        // Mouse Moving Spotlight Animation
+        window.addEventListener('mousemove', (e) => {
+            cursorGlow.style.transform = `translate(${e.clientX - 250}px, ${e.clientY - 250}px)`;
+        });
+
+        // Toggle Sidebar
+        function toggleSidebar() {
+            if (sidebar.classList.contains('hidden')) {
+                sidebar.classList.remove('hidden');
+                showSidebarBtn.classList.add('hidden');
+            } else {
+                sidebar.classList.add('hidden');
+                showSidebarBtn.classList.remove('hidden');
+            }
+        }
+
+        // Toggle Theme (Dark / Light Mode)
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            document.body.classList.toggle('light-mode', !isDarkMode);
+            const themeIcon = document.getElementById('themeIcon');
+            const themeText = document.getElementById('themeText');
+            
+            if (isDarkMode) {
+                themeIcon.className = "fa-solid fa-moon text-xs text-blue-400 group-hover:scale-110 transition-transform";
+                themeText.textContent = "Dark Mode";
+            } else {
+                themeIcon.className = "fa-solid fa-sun text-xs text-amber-500 group-hover:scale-110 transition-transform";
+                themeText.textContent = "Light Mode";
+            }
+        }
+
+        // Fully Functional Voice Recognition
+        function toggleVoiceInput() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                alert("Speech recognition is not supported in your browser. Please try using Google Chrome or Microsoft Edge.");
+                return;
+            }
+
+            if (isListening) {
+                if (recognition) recognition.stop();
+                return;
+            }
+
+            recognition = new SpeechRecognition();
+            recognition.lang = 'en-US';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            recognition.onstart = function() {
+                isListening = true;
+                micBtn.classList.add('text-red-500', 'animate-pulse');
+                userInput.placeholder = "Listening... Speak now...";
+            };
+
+            recognition.onresult = function(event) {
+                const speechResult = event.results[0][0].transcript;
+                userInput.value = speechResult;
+                updateSendButtonState();
+            };
+
+            recognition.onerror = function(event) {
+                console.error("Speech recognition error:", event.error);
+                stopListeningState();
+            };
+
+            recognition.onend = function() {
+                stopListeningState();
+            };
+
+            recognition.start();
+        }
+
+        function stopListeningState() {
+            isListening = false;
+            micBtn.classList.remove('text-red-500', 'animate-pulse');
+            userInput.placeholder = "Ask Tech Dalal about the best tech gadget...";
+        }
+
+        // Trigger file picker when '+' is clicked
+        function triggerFileUpload() {
+            fileInput.click();
+        }
+
+        // Handle selected files
+        fileInput.addEventListener('change', function(e) {
+            const files = Array.from(e.target.files);
+            if (files.length > 0) {
+                attachedFiles = files;
+                renderFilePreviews();
+                updateSendButtonState();
+            }
+        });
+
+        function renderFilePreviews() {
+            filePreviewContainer.innerHTML = '';
+            if (attachedFiles.length > 0) {
+                filePreviewContainer.classList.remove('hidden');
+                attachedFiles.forEach((file, index) => {
+                    const badge = document.createElement('div');
+                    badge.className = "flex items-center space-x-2 bg-slate-800 light-card border border-slate-700 text-slate-300 text-xs px-3 py-1.5 rounded-xl animate-intro-1";
+                    badge.innerHTML = `
+                        <i class="fa-solid fa-file-lines text-blue-400"></i>
+                        <span class="truncate max-w-[130px]">${file.name}</span>
+                        <button onclick="removeFile(${index})" class="text-slate-400 hover:text-red-400 ml-1 transition-colors"><i class="fa-solid fa-xmark"></i></button>
+                    `;
+                    filePreviewContainer.appendChild(badge);
+                });
+            } else {
+                filePreviewContainer.classList.add('hidden');
+            }
+        }
+
+        function removeFile(index) {
+            attachedFiles.splice(index, 1);
+            renderFilePreviews();
+            if (attachedFiles.length === 0) {
+                fileInput.value = '';
+            }
+            updateSendButtonState();
+        }
+
+        userInput.addEventListener('input', updateSendButtonState);
+
+        function updateSendButtonState() {
+            if (userInput.value.trim().length > 0 || attachedFiles.length > 0) {
+                sendBtn.classList.remove('bg-slate-800', 'text-slate-400');
+                sendBtn.classList.add('bg-blue-600', 'text-white', 'hover:bg-blue-500', 'shadow-blue-500/30');
+            } else {
+                sendBtn.classList.remove('bg-blue-600', 'text-white', 'hover:bg-blue-500', 'shadow-blue-500/30');
+                sendBtn.classList.add('bg-slate-800', 'text-slate-400');
+            }
+        }
+
+        function startNewChat() {
+            hasStartedChat = false;
+            greetingSection.style.display = 'block';
+            resultsContainer.innerHTML = '';
+            userInput.value = '';
+            attachedFiles = [];
+            fileInput.value = '';
+            renderFilePreviews();
+            updateSendButtonState();
+
+            // Move input box wrapper back to main container (centered view)
+            bottomDock.innerHTML = '';
+            bottomDock.classList.add('hidden');
+            mainContainer.appendChild(inputBoxWrapper);
+            inputBoxWrapper.classList.add('mt-6');
+
+            mainContainer.classList.add('justify-center');
+            mainContainer.classList.remove('justify-start', 'pb-36');
+        }
+
+        // Sidebar Chat Management (Rename & Delete)
+        function addRecentChat(title) {
+            const chatObj = { id: Date.now(), title: title };
+            recentChats.unshift(chatObj);
+            if (recentChats.length > 10) recentChats.pop();
+            renderRecentChats();
+        }
+
+        function renderRecentChats() {
+            recentChatsList.innerHTML = '';
+            if (recentChats.length === 0) {
+                recentChatsList.innerHTML = `<div class="text-xs text-slate-500 px-2 py-1.5 italic">No recent chats yet</div>`;
+                return;
+            }
+
+            recentChats.forEach((chat, index) => {
+                const item = document.createElement('div');
+                item.className = "group flex items-center justify-between text-xs text-slate-300 hover:text-white hover:bg-slate-800/80 px-3 py-2.5 rounded-xl cursor-pointer transition-all";
+                
+                const textSpan = document.createElement('span');
+                textSpan.className = "truncate flex-1 mr-2";
+                textSpan.textContent = chat.title;
+                textSpan.onclick = () => {
+                    userInput.value = chat.title;
+                    sendQuery();
+                };
+
+                const actionsDiv = document.createElement('div');
+                actionsDiv.className = "hidden group-hover:flex items-center space-x-1";
+
+                const renameBtn = document.createElement('button');
+                renameBtn.innerHTML = '<i class="fa-solid fa-pen text-[10px]"></i>';
+                renameBtn.className = "p-1 text-slate-400 hover:text-white transition-colors";
+                renameBtn.title = "Rename chat";
+                renameBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    const newTitle = prompt("Rename chat title:", chat.title);
+                    if (newTitle && newTitle.trim()) {
+                        recentChats[index].title = newTitle.trim();
+                        renderRecentChats();
+                    }
+                };
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.innerHTML = '<i class="fa-solid fa-trash text-[10px]"></i>';
+                deleteBtn.className = "p-1 text-slate-400 hover:text-red-400 transition-colors";
+                deleteBtn.title = "Delete chat";
+                deleteBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    recentChats.splice(index, 1);
+                    renderRecentChats();
+                };
+
+                actionsDiv.appendChild(renameBtn);
+                actionsDiv.appendChild(deleteBtn);
+
+                item.appendChild(textSpan);
+                item.appendChild(actionsDiv);
+                recentChatsList.appendChild(item);
+            });
+        }
+
+        async function sendQuery() {
+            const promptText = userInput.value.trim();
+            if (!promptText && attachedFiles.length === 0) return;
+
+            let queryText = promptText;
+            if (attachedFiles.length > 0) {
+                const fileNames = attachedFiles.map(f => f.name).join(', ');
+                queryText += queryText ? ` [Attached files: ${fileNames}]` : `Find based on attached file: ${fileNames}`;
+            }
+
+            // Transition from center state to bottom-docked chat state on first message
+            if (!hasStartedChat) {
+                hasStartedChat = true;
+                greetingSection.style.display = 'none';
+                mainContainer.classList.remove('justify-center');
+                mainContainer.classList.add('justify-start', 'pb-36');
+
+                // Move input box wrapper from center to bottom dock
+                inputBoxWrapper.classList.remove('mt-6');
+                bottomDock.appendChild(inputBoxWrapper);
+                bottomDock.classList.remove('hidden');
+            }
+
+            addRecentChat(promptText || `Attached: ${attachedFiles[0].name}`);
+
+            // Append Right-Aligned User Message bubble + AI Loading indicator
+            resultsContainer.insertAdjacentHTML('beforeend', `
+                <div class="flex justify-end mb-5 w-full animate-intro-1">
+                    <div class="bg-blue-600 light-user-bubble text-white rounded-2xl p-4 max-w-xl text-sm leading-relaxed shadow-lg">${escapeHtml(queryText)}</div>
+                </div>
+                <div class="flex items-start space-x-3.5 animate-pulse w-full mb-5 ai-loading-block">
+                    <div class="bg-gradient-to-tr from-blue-500 to-purple-500 text-white rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 text-sm shadow-md"><i class="fa-solid fa-sparkles text-xs"></i></div>
+                    <div class="text-slate-400 text-sm py-2 light-subtext font-medium">Tech Dalal is querying your inventory database...</div>
+                </div>
+            `);
+
+            mainContainer.scrollTop = mainContainer.scrollHeight;
+
+            userInput.value = '';
+            attachedFiles = [];
+            fileInput.value = '';
+            renderFilePreviews();
+            updateSendButtonState();
+
+            try {
+                const response = await fetch('http://localhost:8000/api/recommend', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt: queryText })
+                });
+
+                const data = await response.json();
+                
+                let recommendationsHtml = '';
+                if (data.recommendations && data.recommendations.length > 0) {
+                    recommendationsHtml = `
+                        <div class="space-y-3.5 w-full animate-intro-1">
+                            <h3 class="text-xs font-semibold tracking-wider text-blue-400 uppercase">Recommended Matches:</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    `;
+                    
+                    data.recommendations.forEach(item => {
+                        recommendationsHtml += `
+                            <div class="bg-slate-900/90 light-card border border-slate-800 hover-card-effect p-4.5 rounded-2xl shadow-xl flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-start mb-1.5">
+                                        <h4 class="font-bold text-sm text-slate-100">${escapeHtml(item.name)}</h4>
+                                        <span class="text-[10px] bg-blue-950 light-badge text-blue-300 border border-blue-800/60 px-2.5 py-0.5 rounded-full font-medium">${escapeHtml(item.brand || 'Brand')}</span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-400 light-subtext mb-2 font-medium">${escapeHtml(item.category)}</p>
+                                    <p class="text-xs text-slate-300 light-subtext mb-4 line-clamp-2 leading-relaxed">${escapeHtml(item.description || 'No specific description available.')}</p>
+                                </div>
+                                <div class="flex justify-between items-center pt-3 border-t border-slate-800/80 text-xs font-semibold">
+                                    <span class="text-emerald-400 font-bold text-sm">$${item.price}</span>
+                                    <span class="text-amber-400 bg-amber-950/40 px-2 py-0.5 rounded-md border border-amber-800/40"><i class="fa-solid fa-star text-[10px] mr-1"></i>${item.rating || 'N/A'}</span>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    recommendationsHtml += `</div></div>`;
+                } else {
+                    recommendationsHtml = `
+                        <div class="bg-slate-900/80 light-card border border-slate-800 p-4.5 rounded-2xl text-slate-300 light-subtext text-sm w-full animate-intro-1">
+                            <i class="fa-solid fa-circle-info text-blue-400 mr-2"></i> No matching tech gadgets found in your database inventory for this request.
+                        </div>
+                    `;
+                }
+
+                // Remove loading block and append AI response
+                const loadingBlock = resultsContainer.querySelector('.ai-loading-block');
+                if (loadingBlock) loadingBlock.remove();
+
+                resultsContainer.insertAdjacentHTML('beforeend', `
+                    <div class="flex items-start space-x-3.5 w-full animate-intro-1 mb-5">
+                        <div class="bg-gradient-to-tr from-blue-500 to-purple-500 text-white rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 text-sm shadow-md"><i class="fa-solid fa-sparkles text-xs"></i></div>
+                        <div class="flex-1 space-y-4">
+                            <div class="text-slate-200 light-subtext text-sm leading-relaxed font-medium">Here are the best gadget choices based on your criteria:</div>
+                            ${recommendationsHtml}
+                        </div>
+                    </div>
+                `);
+
+                mainContainer.scrollTop = mainContainer.scrollHeight;
+
+            } catch (error) {
+                const loadingBlock = resultsContainer.querySelector('.ai-loading-block');
+                if (loadingBlock) loadingBlock.remove();
+
+                resultsContainer.insertAdjacentHTML('beforeend', `
+                    <div class="flex items-start space-x-3.5 w-full animate-intro-1 mb-5">
+                        <div class="bg-gradient-to-tr from-blue-500 to-purple-500 text-white rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 text-sm shadow-md"><i class="fa-solid fa-sparkles text-xs"></i></div>
+                        <div class="bg-red-950/50 border border-red-900/50 text-red-200 p-4 rounded-2xl text-sm w-full shadow-lg">
+                            Could not connect to your FastAPI backend server. Ensure it is running at <code class="bg-red-900/60 px-1 py-0.5 rounded">http://localhost:8000</code>.
+                        </div>
+                    </div>
+                `);
+                mainContainer.scrollTop = mainContainer.scrollHeight;
+            }
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text.toString()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        userInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendQuery();
+            }
+        });
+    </script>
+</body>
+</html>
